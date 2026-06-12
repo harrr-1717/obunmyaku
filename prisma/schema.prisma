@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Bookmark {
+  id          String     @id @default(uuid())
+  passcode    String
+  title       String
+  startDate   DateTime
+  endDate     DateTime
+  location    String
+  description String?
+  schedules   Schedule[]
+  lists       List[]
+}
+
+model Schedule {
+  id         Int            @id @default(autoincrement())
+  date       DateTime
+  items      ScheduleItem[]
+  bookmark   Bookmark       @relation(fields: [bookmarkId], references: [id])
+  bookmarkId String
+
+  @@unique([bookmarkId, date])
+}
+
+model ScheduleItem {
+  id         Int       @id @default(autoincrement())
+  icon       String
+  startTime  DateTime
+  endTime    DateTime?
+  title      String
+  schedule   Schedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  scheduleId Int
+
+  @@unique([scheduleId, startTime])
+}
+
+model List {
+  id         Int        @id @default(autoincrement())
+  title      String
+  items      ListItem[]
+  bookmark   Bookmark   @relation(fields: [bookmarkId], references: [id])
+  bookmarkId String
+}
+
+model ListItem {
+  id      Int     @id @default(autoincrement())
+  value   String
+  checked Boolean @default(false)
+  list    List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId  Int
+}
